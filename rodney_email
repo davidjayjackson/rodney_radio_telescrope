@@ -1,0 +1,9 @@
+Hi David,
+
+Here’s some old C++ code for a 4 channel radio telescope.  I wonder if Claude can convert this to python.  I don’t have the .h file so all parameters should probably be set to zero.
+
+
+
+It’s a big chunk of code with a graphic interface, I think it was a Borland C++ compiler.  Any way maybe Claude can make sense of it.
+
+Rodney
