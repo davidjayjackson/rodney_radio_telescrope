@@ -1,0 +1,2 @@
+The purpose in doing this C++ conversion to python is to build a broad band radio using a 4 channel switch with input from a one frequency LNA feed horn (~ 1.4 GHz) rather than using the older 4 channel feed horn from; 
+So this will be an experimental receiver, but the output should be similar to the old receiver.  Where analog (filtered) input would be equivalent with different phases (polarities) from the 21 cm line (Hydrogen clouds).  
