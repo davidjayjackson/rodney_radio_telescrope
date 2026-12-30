@@ -4,8 +4,8 @@ Old C++ code for a 4-channel radio telescope, converted to Python.
 This README explains what the original source file, `ELF_FFT.CPP`, does, and how
 to use the Python version.
 
-**Status:** the conversion works on made-up signals, but hasn't been run on real
-telescope data yet. See [What we need from Rodney](#what-we-need-from-rodney).
+**Status:** the program reads real RadScope files, but its results haven't been
+compared with the original program's. See [What we need from Rodney](#what-we-need-from-rodney).
 
 ## Overview
 
@@ -75,17 +75,32 @@ The conversion is in `src/rodney_radio_telescrope/elf_fft.py`. It replaces the
 Windows GUI with a command line, a CSV report and an image of the six graphs.
 
 ```
-uv run rodney-radio-telescrope samples.csv --sample-rate 1024 --plot graphs.png
+uv run rodney-radio-telescrope 070822sunscanCOTDM.csv --plot graphs.png
 ```
 
-The input is a CSV with a header row and any of the columns `ch0`, `ch1`, `ch2`
-and `ch3`, one sample per row. This layout is a placeholder until we have one of
-Rodney's data files.
+The input can be either:
+
+- **A RadScope "Time Domain Data" file**, like the example above. The sample rate
+  is worked out from the `Min` column.
+- **A plain CSV** with a header row and any of the columns `ch0`, `ch1`, `ch2` and
+  `ch3`, one sample per row. This needs `--sample-rate`.
+
+With RadScope files, note that:
+
+- **The spectra show slow changes only.** The file has one averaged reading about
+  every 5 seconds, so they cover 0 to about 0.1 Hz. In a sun scan, the sun's slow
+  rise and fall dominates. The original may have analyzed the fast raw samples
+  instead, which aren't in this file.
+- **Only the first power-of-2 rows are used**, as in the original: 1024 of the
+  1389 in the example.
+- **Pauses are not filled in.** The FFT treats the data as continuous, and the
+  program prints a warning.
 
 | Option | Meaning |
 |---|---|
-| `--sample-rate` | Samples per second (required) |
-| `--jy J0 J1 J2 J3` | Average intensity of each channel in Jy. Without it, results are relative, not Jy |
+| `--sample-rate` | Samples per second. Required for a plain CSV |
+| `--column` | RadScope columns to use: `Snap` (default) or `Int`, the integrated ones |
+| `--jy J0 J1 J2 J3` | Average intensity of each channel in Jy. Without it, RadScope files use the mean of the data, and plain CSV results are relative, not Jy |
 | `--ref-min` | The RefMin value written in the report |
 | `--above 0 2` | Channels whose carrier is above the signal; labels their graphs "INV" |
 | `--legacy` | Reproduce the original FFT bug, to compare with old reports |
@@ -97,15 +112,15 @@ Run the tests with `uv run pytest`.
 
 - **Bugs fixed:** the FFT error is gone, and channel 3 no longer needs channel 2.
   Results will therefore differ from old reports unless you use `--legacy`.
-- **Left out:** the editable text window, and copying the source file's header
-  lines (up to the "LMST" line) into the report, because we don't have an example
-  of that format.
+- **Changed:** frequencies get more decimal places when the original's one isn't
+  enough, and a negative average Jy no longer makes the power negative.
+- **Left out:** the editable text window.
 
 ### How it was checked
 
 - **Against the original:** Rodney's own FFT code was compiled, and both versions
   were run on the same random data. With `--legacy`, they match to rounding error.
-- **Automated tests:** all 13 pass.
+- **Automated tests:** all 17 pass, including ones that read the real example file.
 - **Made-up signals:** all four channels were given a shared 100 Hz tone plus a
   different tone each. The "4 X" graph kept only the shared tone, as it should.
 
@@ -115,11 +130,9 @@ original program's output.
 
 ## What we need from Rodney
 
-- **A sample data file:** the input format above is a guess.
-- **The real sample rate:** the 1024 above is only an example. It can't be set to
-  zero like other missing `.h` parameters, because the calculations depend on it.
-- **Average intensity per channel, in Jy:** the original calculated these
-  (`cum0/div0` and so on) in a source file we don't have. Pass them with `--jy`.
-- **An old RadScope report and its input data:** these would let us check the
-  whole conversion.
+- **What the FFT should analyze:** the slow Jy readings in the Time Domain file, or
+  the fast raw samples? If the raw samples, we need an example file of those.
+- **Which columns to use:** `Snap` or `Int`? We assumed `Snap`.
+- **The old ELF FFT report** for `070822sunscanCOTDM.csv`, or any other report with
+  its input data. This would let us check the whole conversion.
 - **Any other RadScope source files**, especially the code that reads the data.
